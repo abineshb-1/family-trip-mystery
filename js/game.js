@@ -274,6 +274,23 @@
       '</div>';
   }
 
+  // Picture puzzle, e.g. 🍦 − AN = ?
+  function rebusHTML(m) {
+    return '<div class="rebus" role="img" aria-label="' + esc(m.label) + '">' + m.parts.map((p) => {
+      if (p.emoji) {
+        return '<span class="rebus__pic" aria-hidden="true"><span class="rebus__emoji">' + p.emoji + '</span>' +
+          (p.note ? '<span class="rebus__note">' + esc(p.note) + '</span>' : '') + '</span>';
+      }
+      if (p.op) return '<span class="rebus__op" aria-hidden="true">' + esc(p.op) + '</span>';
+      if (p.tiles) {
+        return '<span class="rebus__tiles" aria-hidden="true">' +
+          p.tiles.split('').map((L) => '<span class="tile">' + esc(L) + '</span>').join('') + '</span>';
+      }
+      if (p.q) return '<span class="tile rebus__q" aria-hidden="true">?</span>';
+      return '';
+    }).join('') + '</div>';
+  }
+
   function hintHTML(node) {
     if (!node.hint) return '';
     return '<div class="hint">' + (st.hints.indexOf(st.node) > -1
@@ -290,6 +307,7 @@
       '<h1 class="card__title" tabindex="-1">' + esc(node.title) + '</h1>' +
       '<p class="card__clue">' + esc(node.clue) + '</p>' +
       (node.media && node.media.type === 'zoom' ? zoomHTML(node.media, true) : '') +
+      (node.media && node.media.type === 'rebus' ? rebusHTML(node.media) : '') +
       '<div class="opts opts--' + node.layout + '" role="group" aria-label="Answers">' +
       node.options.map((o, i) => optionHTML(node, o, i)).join('') + '</div>' +
       hintHTML(node) +
